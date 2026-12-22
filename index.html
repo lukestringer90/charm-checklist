@@ -307,7 +307,16 @@ document.getElementById("copyCode").addEventListener("click", () => copy(encode(
 function copyList(v) {
   const ids = Object.keys(marks).filter(id => marks[id] === v && byId[id]);
   if (!ids.length) { msg(`Your ${LISTS[v]} list is empty.`); return; }
-  const text = `My ${LISTS[v]} charms (${ids.length}):\n` + ids.map(id => `${byId[id][1]} (#${id})`).join("\n");
+  const text = `My ${LISTS[v]} charms (${ids.length})\n\n` + ids.map(id => {
+    const [, name, crocs, seen] = byId[id];
+    return [
+      name,
+      `Product number: ${id}`,
+      seen ? `First seen: ${fmtDate(seen)}` : null,
+      `Crocs page: ${SITE}${crocs}`,
+      `Picture: ${IMG(id)}`,
+    ].filter(Boolean).join("\n");
+  }).join("\n\n");
   copy(text, `Copied ${ids.length} charms from ${LISTS[v]}. Paste them into a message.`);
 }
 document.getElementById("copyOwned").addEventListener("click", () => copyList("owned"));
