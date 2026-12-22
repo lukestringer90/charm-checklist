@@ -34,8 +34,8 @@
     --surface: #ffffff;
     --pill: #e5e7eb;
     --accent: #1e3a8a; --accent-hover: #172f72; --on-accent: #ffffff;
-    --have: #146c2e; --have-tint: #dcf2e3; --have-text: #146c2e;
-    --no: #b42318; --no-tint: #fde4e1; --no-text: #b42318;
+    --owned: #146c2e; --owned-tint: #dcf2e3; --owned-text: #146c2e;
+    --wish: #6d28d9; --wish-tint: #ede9fe; --wish-text: #5b21b6;
   }
   [data-bs-theme="dark"] {
     color-scheme: dark;
@@ -47,8 +47,8 @@
     --surface: #161b22;
     --pill: #2a3341;
     --accent: #8fb0ff; --accent-hover: #a9c3ff; --on-accent: #0d1117;
-    --have: #22844a; --have-tint: #12301e; --have-text: #8ce0a8;
-    --no: #c63f2c; --no-tint: #3a1713; --no-text: #ffaa9c;
+    --owned: #22844a; --owned-tint: #12301e; --owned-text: #8ce0a8;
+    --wish: #7c4ddb; --wish-tint: #261a44; --wish-text: #cdb8ff;
   }
   body { --bs-body-font-size: 1rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
   .app-header { padding-top: env(safe-area-inset-top); background: var(--surface) !important; }
@@ -65,21 +65,20 @@
   .charm .card-title { font-size: 1.02rem; font-weight: 700; color: var(--bs-body-color); }
   .charm .meta { color: var(--bs-secondary-color); font-size: .86rem; }
   .charm .acts .btn { min-height: 46px; font-weight: 700; font-size: .92rem; border-width: 2px; }
-  .charm .acts .have { color: var(--have-text); background: var(--have-tint); border-color: var(--have-tint); }
-  .charm .acts .no { color: var(--no-text); background: var(--no-tint); border-color: var(--no-tint); }
-  .charm .acts .have[aria-pressed="true"] { color: #fff; background: var(--have); border-color: var(--have); }
-  .charm .acts .no[aria-pressed="true"] { color: #fff; background: var(--no); border-color: var(--no); }
-  .charm.is-have { border-color: var(--have) !important; }
-  .charm.is-no { border-color: var(--no) !important; }
-  .charm .state.have { background: var(--have); color: #fff; }
-  .charm .state.no { background: var(--no); color: #fff; }
+  .charm .acts .owned { color: var(--owned-text); background: var(--owned-tint); border-color: var(--owned-tint); }
+  .charm .acts .wish { color: var(--wish-text); background: var(--wish-tint); border-color: var(--wish-tint); }
+  .charm .acts .owned[aria-pressed="true"] { color: #fff; background: var(--owned); border-color: var(--owned); }
+  .charm .acts .wish[aria-pressed="true"] { color: #fff; background: var(--wish); border-color: var(--wish); }
+  .charm.is-owned { border-color: var(--owned) !important; }
+  .charm.is-wish { border-color: var(--wish) !important; }
+  .charm .state.owned { background: var(--owned); color: #fff; }
+  .charm .state.wish { background: var(--wish); color: #fff; }
   #progress { background: var(--surface); }
   .btn-primary { --bs-btn-color: var(--on-accent); --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-hover-color: var(--on-accent); --bs-btn-hover-bg: var(--accent-hover); --bs-btn-hover-border-color: var(--accent-hover); --bs-btn-active-color: var(--on-accent); --bs-btn-active-bg: var(--accent-hover); --bs-btn-active-border-color: var(--accent-hover); }
   .btn-outline-primary { --bs-btn-color: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-hover-color: var(--on-accent); --bs-btn-hover-bg: var(--accent); --bs-btn-hover-border-color: var(--accent); --bs-btn-active-color: var(--on-accent); --bs-btn-active-bg: var(--accent); --bs-btn-active-border-color: var(--accent); }
   .btn-outline-secondary { --bs-btn-color: var(--bs-body-color); --bs-btn-border-color: var(--bs-border-color); }
-  .progress-bar { background: var(--have) !important; }
-  #msg { color: var(--have-text) !important; }
-  @media (prefers-reduced-motion: reduce) { .charm, .progress-bar { transition: none; } }
+  #msg { color: var(--owned-text) !important; }
+  @media (prefers-reduced-motion: reduce) { .charm { transition: none; } }
 </style>
 </head>
 <body>
@@ -88,41 +87,38 @@
   <div class="container-fluid py-2 d-grid gap-2">
     <div class="d-flex align-items-baseline justify-content-between gap-2">
       <h1 class="h5 mb-0 fw-semibold">Charm Checklist</h1>
-      <small class="text-end fw-semibold" id="count" style="font-variant-numeric: tabular-nums">0 of 3,274 checked</small>
-    </div>
-    <div class="progress" role="progressbar" aria-label="Charms checked" style="height: 6px">
-      <div class="progress-bar bg-success" id="barfill" style="width: 0%"></div>
+      <small class="text-end fw-semibold" id="count" style="font-variant-numeric: tabular-nums">0 owned · 0 on wishlist</small>
     </div>
     <input id="search" class="form-control" type="search" placeholder="Search charms, e.g. Pokémon" autocomplete="off" aria-label="Search charms" style="font-size: 16px">
     <nav class="nav nav-pills filters gap-1" aria-label="Show">
-      <button class="nav-link active" data-filter="todo" aria-pressed="true">To check</button>
-      <button class="nav-link" data-filter="have" aria-pressed="false">Have</button>
-      <button class="nav-link" data-filter="no" aria-pressed="false">Don't have</button>
-      <button class="nav-link" data-filter="all" aria-pressed="false">All</button>
+      <button class="nav-link active" data-filter="all" aria-pressed="true">All charms</button>
+      <button class="nav-link" data-filter="owned" aria-pressed="false">Owned</button>
+      <button class="nav-link" data-filter="wish" aria-pressed="false">Wishlist</button>
     </nav>
   </div>
 </header>
 
 <main class="container-fluid pt-3">
-  <div class="alert alert-warning" id="nostore" hidden>This browser isn't saving your progress (private browsing may be on). Use "Copy backup code" at the bottom before you leave.</div>
+  <div class="alert alert-warning" id="nostore" hidden>This browser isn't saving your lists (private browsing may be on). Use "Copy backup code" at the bottom before you leave.</div>
 
   <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-2 g-sm-3" id="grid"></div>
   <div id="sentinel"></div>
-  <p class="text-center text-body-secondary py-5" id="empty" hidden>No charms here.</p>
+  <p class="text-center text-body-secondary py-5" id="empty" hidden></p>
 
   <section class="card mt-4" id="progress" style="max-width: 40rem">
     <div class="card-body d-grid gap-3">
       <div>
-        <h2 class="h5 card-title">Your progress</h2>
-        <p class="card-text text-body-secondary small mb-0">Your choices are saved on this phone, in this browser. Safari can delete them if you don't open the page for 7 days, so copy a backup code now and then and keep it in Notes.</p>
+        <h2 class="h5 card-title">Your lists</h2>
+        <p class="card-text text-body-secondary small mb-0">Your Owned list and Wishlist are saved on this phone, in this browser. Safari can delete them if you don't open the page for 7 days, so copy a backup code now and then and keep it in Notes.</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <button class="btn btn-primary" id="copyHave">Copy list of charms I have</button>
+        <button class="btn btn-primary" id="copyOwned">Copy Owned list</button>
+        <button class="btn btn-primary" id="copyWish">Copy Wishlist</button>
         <button class="btn btn-outline-primary" id="copyCode">Copy backup code</button>
       </div>
       <textarea id="code" class="form-control" rows="3" placeholder="Paste a backup code here to restore it" aria-label="Backup code" style="font-size: 16px"></textarea>
       <div><button class="btn btn-outline-secondary" id="restore">Restore from code</button></div>
-      <div id="msg" class="text-success fw-semibold small" role="status"></div>
+      <div id="msg" class="fw-semibold small" role="status"></div>
     </div>
   </section>
 </main>
@@ -133,11 +129,20 @@ const SITE = "https://www.crocs.co.uk";
 const IMG = id => `https://media.crocs.com/images/f_auto%2Cq_auto%2Cw_240/products/${id}_001_ALT100/x`;
 const KEY = "crocs-charm-checklist-v1";
 const BATCH = 60;
+const LISTS = { owned: "Owned", wish: "Wishlist" };
 
+// marks: { "<id>": "owned" | "wish" } - a charm is in at most one list.
 let marks = {};
 let storageOk = true;
-try { marks = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; localStorage.setItem(KEY + "-test", "1"); }
-catch (e) { storageOk = false; }
+try {
+  const raw = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+  // Earlier versions saved "have" / "no": keep "have" as Owned, drop "no".
+  for (const [id, v] of Object.entries(raw)) {
+    if (v === "owned" || v === "have") marks[id] = "owned";
+    else if (v === "wish") marks[id] = "wish";
+  }
+  localStorage.setItem(KEY + "-test", "1");
+} catch (e) { storageOk = false; }
 document.getElementById("nostore").hidden = storageOk;
 
 function save() {
@@ -146,7 +151,7 @@ function save() {
 }
 
 const byId = Object.fromEntries(CHARMS.map(c => [c[0], c]));
-let filter = "todo", query = "", list = [], shown = 0;
+let filter = "all", query = "", list = [], shown = 0;
 const grid = document.getElementById("grid");
 
 function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -154,16 +159,18 @@ function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "
 function rebuild() {
   const q = norm(query.trim());
   list = CHARMS.filter(c => {
-    const m = marks[c[0]];
-    if (filter === "todo" && m) return false;
-    if (filter === "have" && m !== "have") return false;
-    if (filter === "no" && m !== "no") return false;
+    if (filter !== "all" && marks[c[0]] !== filter) return false;
     return !q || norm(c[1]).includes(q) || c[0].includes(q);
   });
   grid.textContent = "";
   shown = 0;
   more();
-  document.getElementById("empty").hidden = list.length > 0;
+  const empty = document.getElementById("empty");
+  empty.hidden = list.length > 0;
+  empty.textContent = q ? "No charms match your search."
+    : filter === "owned" ? "Nothing in Owned yet. Tap \"Add to Owned\" on a charm to add it."
+    : filter === "wish" ? "Nothing on your Wishlist yet. Tap \"Add to Wishlist\" on a charm to add it."
+    : "No charms here.";
 }
 
 function fmtDate(iso) {
@@ -187,8 +194,8 @@ function card(c) {
       </div>
       <div class="card-footer bg-transparent border-0 p-2 pt-0 acts">
         <div class="d-grid gap-1">
-          <button class="btn btn-sm have" aria-pressed="false">✓ Have it</button>
-          <button class="btn btn-sm no" aria-pressed="false">✕ Don't have</button>
+          <button class="btn btn-sm owned" data-list="owned" aria-pressed="false"></button>
+          <button class="btn btn-sm wish" data-list="wish" aria-pressed="false"></button>
         </div>
       </div>
     </div>`;
@@ -215,17 +222,20 @@ function card(c) {
 function paint(el) {
   const m = marks[el.dataset.id] || "";
   if (m) el.dataset.state = m; else delete el.dataset.state;
-  el.classList.toggle("is-have", m === "have");
-  el.classList.toggle("is-no", m === "no");
+  el.classList.toggle("is-owned", m === "owned");
+  el.classList.toggle("is-wish", m === "wish");
   const badge = el.querySelector(".state");
   badge.className = "state badge rounded-pill position-absolute top-0 end-0 m-2 " + m;
-  badge.textContent = m === "have" ? "✓ Have" : m === "no" ? "✕ Don't have" : "";
-  const have = el.querySelector(".acts .have"), no = el.querySelector(".acts .no");
-  have.setAttribute("aria-pressed", m === "have");
-  no.setAttribute("aria-pressed", m === "no");
-  // Marked cards stay put (faded) until the view changes, so the grid doesn't jump.
-  const leaving = (filter === "todo" && m) || (filter === "have" && m !== "have") || (filter === "no" && m !== "no");
-  el.classList.toggle("opacity-50", Boolean(leaving));
+  badge.textContent = m === "owned" ? "✓ Owned" : m === "wish" ? "★ Wishlist" : "";
+  const owned = el.querySelector(".acts .owned"), wish = el.querySelector(".acts .wish");
+  owned.textContent = m === "owned" ? "✓ Owned" : "+ Add to Owned";
+  wish.textContent = m === "wish" ? "★ On Wishlist" : "☆ Add to Wishlist";
+  owned.setAttribute("aria-pressed", m === "owned");
+  wish.setAttribute("aria-pressed", m === "wish");
+  owned.title = m === "owned" ? "Tap to remove from Owned" : "";
+  wish.title = m === "wish" ? "Tap to remove from Wishlist" : "";
+  // In the Owned or Wishlist view, a removed card fades but stays put until the view changes.
+  el.classList.toggle("opacity-50", filter !== "all" && m !== filter);
 }
 
 function more() {
@@ -241,21 +251,19 @@ new IntersectionObserver(es => { if (es[0].isIntersecting && shown < list.length
 grid.addEventListener("click", e => {
   const b = e.target.closest(".acts button");
   if (!b) return;
-  const el = b.closest(".charm"), id = el.dataset.id;
-  const v = b.classList.contains("have") ? "have" : "no";
+  const el = b.closest(".charm"), id = el.dataset.id, v = b.dataset.list;
+  // Tapping the list it's already in removes it; otherwise it moves to that list.
   if (marks[id] === v) delete marks[id]; else marks[id] = v;
   save(); paint(el); stats();
 });
 
-const LABELS = { todo: "To check", have: "Have", no: "Don't have", all: "All" };
+const LABELS = { all: "All charms", owned: "Owned", wish: "Wishlist" };
 
 function stats() {
   const vals = Object.values(marks);
-  const done = vals.length, have = vals.filter(v => v === "have").length, total = CHARMS.length;
+  const counts = { all: CHARMS.length, owned: vals.filter(v => v === "owned").length, wish: vals.filter(v => v === "wish").length };
   const n = x => x.toLocaleString("en-GB");
-  document.getElementById("count").textContent = `${n(done)} of ${n(total)} checked · ${n(have)} have`;
-  document.getElementById("barfill").style.width = (100 * done / total) + "%";
-  const counts = { todo: total - done, have, no: done - have, all: total };
+  document.getElementById("count").textContent = `${n(counts.owned)} owned · ${n(counts.wish)} on wishlist`;
   document.querySelectorAll(".filters button").forEach(b => {
     b.textContent = LABELS[b.dataset.filter] + " ";
     const s = document.createElement("span");
@@ -287,30 +295,34 @@ async function copy(text, done) {
   catch (e) { codeBox.value = text; codeBox.focus(); codeBox.select(); msg("Couldn't copy automatically. The text is selected in the box above: tap Copy."); }
 }
 
-// Backup code: "H" ids and "N" ids, comma separated.
+// Backup code: "O" (Owned) ids and "W" (Wishlist) ids, comma separated.
 function encode() {
-  const h = [], n = [];
-  for (const [id, v] of Object.entries(marks)) (v === "have" ? h : n).push(id);
-  return "H" + h.join(",") + "|N" + n.join(",");
+  const o = [], w = [];
+  for (const [id, v] of Object.entries(marks)) (v === "owned" ? o : w).push(id);
+  return "O" + o.join(",") + "|W" + w.join(",");
 }
 
 document.getElementById("copyCode").addEventListener("click", () => copy(encode(), "Backup code copied. Paste it into Notes to keep it safe."));
 
-document.getElementById("copyHave").addEventListener("click", () => {
-  const have = Object.keys(marks).filter(id => marks[id] === "have" && byId[id]);
-  if (!have.length) { msg("You haven't marked any charms as Have yet."); return; }
-  const text = `Charms I have (${have.length}):\n` + have.map(id => `${byId[id][1]} (#${id})`).join("\n");
-  copy(text, `Copied ${have.length} charms. Paste them into a message.`);
-});
+function copyList(v) {
+  const ids = Object.keys(marks).filter(id => marks[id] === v && byId[id]);
+  if (!ids.length) { msg(`Your ${LISTS[v]} list is empty.`); return; }
+  const text = `My ${LISTS[v]} charms (${ids.length}):\n` + ids.map(id => `${byId[id][1]} (#${id})`).join("\n");
+  copy(text, `Copied ${ids.length} charms from ${LISTS[v]}. Paste them into a message.`);
+}
+document.getElementById("copyOwned").addEventListener("click", () => copyList("owned"));
+document.getElementById("copyWish").addEventListener("click", () => copyList("wish"));
 
 document.getElementById("restore").addEventListener("click", () => {
-  const m = codeBox.value.trim().match(/^H([\d,]*)\|N([\d,]*)$/);
-  if (!m) { msg("That doesn't look like a backup code. It should start with H and contain |N."); return; }
+  const code = codeBox.value.trim();
+  const m = code.match(/^O([\d,]*)\|W([\d,]*)$/) || code.match(/^H([\d,]*)\|N([\d,]*)$/);
+  if (!m) { msg("That doesn't look like a backup code. It should start with O and contain |W."); return; }
+  const old = code.startsWith("H");
   const next = {};
-  m[1].split(",").filter(Boolean).forEach(id => next[id] = "have");
-  m[2].split(",").filter(Boolean).forEach(id => next[id] = "no");
+  m[1].split(",").filter(Boolean).forEach(id => next[id] = "owned");
+  if (!old) m[2].split(",").filter(Boolean).forEach(id => next[id] = "wish");
   marks = next; save(); stats(); rebuild();
-  msg(`Restored ${Object.keys(next).length} choices.`);
+  msg(`Restored ${Object.keys(next).length} charms.`);
 });
 
 stats();
