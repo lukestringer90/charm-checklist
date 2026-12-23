@@ -90,7 +90,17 @@
       <h1 class="h5 mb-0 fw-semibold">Charm Checklist</h1>
       <small class="text-end fw-semibold" id="count" style="font-variant-numeric: tabular-nums">0 owned · 0 on wishlist</small>
     </div>
-    <input id="search" class="form-control" type="search" placeholder="Search charms, e.g. Pokémon" autocomplete="off" aria-label="Search charms" style="font-size: 16px">
+    <div class="d-flex gap-2">
+      <input id="search" class="form-control" type="search" placeholder="Search charms, e.g. Pokémon" autocomplete="off" aria-label="Search charms" style="font-size: 16px">
+      <select id="sort" class="form-select w-auto flex-shrink-0" aria-label="Sort charms" style="font-size: 16px">
+        <option value="default">Sort: Default</option>
+        <option value="name">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="sku">SKU</option>
+        <option value="seen-desc">Newest first</option>
+        <option value="seen">Oldest first</option>
+      </select>
+    </div>
     <nav class="nav nav-pills filters gap-1" aria-label="Show">
       <button class="nav-link active" data-filter="all" aria-pressed="true">All charms</button>
       <button class="nav-link" data-filter="owned" aria-pressed="false">Owned</button>
@@ -152,14 +162,27 @@ function save() {
 }
 
 const byId = Object.fromEntries(CHARMS.map(c => [c[0], c]));
-let filter = "all", query = "", list = [], shown = 0;
+let filter = "all", query = "", sort = "default", list = [], shown = 0;
+try { sort = localStorage.getItem(KEY + "-sort") || "default"; } catch (e) {}
+
+// Charms with no first-seen date go last in both date orders.
+const cmp = new Intl.Collator("en-GB", { numeric: true, sensitivity: "base" }).compare;
+const SORTS = {
+  name: (a, b) => cmp(a[1], b[1]),
+  "name-desc": (a, b) => cmp(b[1], a[1]),
+  sku: (a, b) => cmp(a[0], b[0]),
+  seen: (a, b) => (!a[3] - !b[3]) || a[3].localeCompare(b[3]) || cmp(a[1], b[1]),
+  "seen-desc": (a, b) => (!a[3] - !b[3]) || b[3].localeCompare(a[3]) || cmp(a[1], b[1]),
+};
+const sorted = { default: CHARMS };
+const ordered = () => sorted[sort] ||= [...CHARMS].sort(SORTS[sort]);
 const grid = document.getElementById("grid");
 
 function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
 function rebuild() {
   const q = norm(query.trim());
-  list = CHARMS.filter(c => {
+  list = ordered().filter(c => {
     if (filter !== "all" && marks[c[0]] !== filter) return false;
     return !q || norm(c[1]).includes(q) || c[0].includes(q);
   });
@@ -282,6 +305,15 @@ document.querySelectorAll(".filters button").forEach(b => b.addEventListener("cl
   });
   stats(); rebuild(); window.scrollTo({ top: 0 });
 }));
+
+const sortBox = document.getElementById("sort");
+if (!SORTS[sort]) sort = "default";
+sortBox.value = sort;
+sortBox.addEventListener("change", () => {
+  sort = sortBox.value;
+  try { localStorage.setItem(KEY + "-sort", sort); } catch (e) {}
+  rebuild(); window.scrollTo({ top: 0 });
+});
 
 let t;
 document.getElementById("search").addEventListener("input", e => {
