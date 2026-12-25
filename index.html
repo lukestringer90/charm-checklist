@@ -55,6 +55,11 @@
     --instock-tint: #172554; --instock-text: #bfdbfe;
     --card-shadow: 0 0 0 1px #3a4556, 0 4px 14px rgb(0 0 0 / .5);
   }
+  /* Our own clear button replaces the browser's, which iOS Safari doesn't show. */
+  .search-box input:not(:placeholder-shown) { padding-right: 2.6rem; }
+  .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .search-box .btn { width: 2.6rem; height: 100%; padding: 0; border: 0; color: var(--bs-secondary-color); font-size: .95rem; }
+  .search-box .btn:hover { color: var(--bs-body-color); }
 </style>
 <style>
   body { --bs-body-font-size: 1rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
@@ -63,11 +68,6 @@
      so content never shows under the status bar in home-screen mode. */
   .app-header.tucked { transform: translateY(calc(-100% + env(safe-area-inset-top))); }
   .container-fluid { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
-  /* Our own clear button replaces the browser's, which iOS Safari doesn't show. */
-  .search-box input:not(:placeholder-shown) { padding-right: 2.6rem; }
-  .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-  .search-box .btn { width: 2.6rem; height: 100%; padding: 0; border: 0; color: var(--bs-secondary-color); font-size: .95rem; }
-  .search-box .btn:hover { color: var(--bs-body-color); }
   /* All / Owned / Wishlist: a full-width segmented control, label over count, so it always fits a phone. */
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 32rem; border: 1px solid var(--bs-border-color); border-radius: 12px; overflow: hidden; background: var(--surface); }
   .seg-item { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .35rem .25rem;
@@ -117,7 +117,7 @@
   <div class="container-fluid py-2 d-grid gap-2">
     <div class="d-flex align-items-baseline justify-content-between gap-2">
       <h1 class="h5 mb-0 fw-semibold">Charm Checklist</h1>
-      <small class="text-end fw-semibold"><a href="changes.html?v=20261225191050" class="link-secondary">Stock checked <time datetime="2026-12-25">25/12/26</time></a></small>
+      <small class="text-end fw-semibold"><a href="changes.html?v=20261225191748" class="link-secondary">Stock checked <time datetime="2026-12-25">25/12/26</time></a></small>
     </div>
     <div class="d-flex gap-2">
       <div class="search-box position-relative flex-grow-1">
