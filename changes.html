@@ -60,7 +60,7 @@
   body { --bs-body-font-size: 1rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
   .app-header { padding-top: env(safe-area-inset-top); background: var(--surface) !important; }
   .container-fluid { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
-  .back { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .back { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
   .back:hover { text-decoration: underline; }
   .change-list { background: var(--surface); border-radius: 14px; box-shadow: var(--card-shadow); overflow: hidden; max-width: 48rem; }
   .change-list .list-group-item { background: transparent; padding: .65rem .9rem; }
@@ -81,7 +81,7 @@
 <body>
 
 <header class="app-header sticky-top bg-body border-bottom shadow-sm">
-  <div class="container-fluid py-2 d-flex align-items-baseline justify-content-between gap-2">
+  <div class="container-fluid py-2 d-flex align-items-center justify-content-between gap-2">
     <a class="back" href="index.html">‹ Charm Checklist</a>
     <small class="text-body-secondary fw-semibold">Stock check <time datetime="2026-12-25">25/12/26</time></small>
   </div>
